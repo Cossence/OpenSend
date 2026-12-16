@@ -120,7 +120,7 @@ final class ADBBridgeTests: XCTestCase {
         let task = Task { try await bridge.pull([big]) { _ in } }
         // Wait for the part file to appear.
         let deadline = Date().addingTimeInterval(5)
-        while ADBBridge.size(big.destination) == nil, Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        while ADBBridge.size(big.destination) != 3, Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
         XCTAssertEqual(ADBBridge.size(big.destination), 3)
         let stopped = Date()
         task.cancel()

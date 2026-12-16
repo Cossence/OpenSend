@@ -16,3 +16,6 @@ research_notes/
 *.key
 .env*
 *.dmg
+
+# Unsent drafts
+drafts/
