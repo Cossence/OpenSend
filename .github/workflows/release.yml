@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   release:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
