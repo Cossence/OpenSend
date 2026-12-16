@@ -43,7 +43,7 @@ build_libusb() { # $1 = arm64 | x86_64
 build_engine() { # $1 = arm64 | x86_64
   local arch="$1" goarch
   [[ "$arch" == "x86_64" ]] && goarch=amd64 || goarch=arm64
-  echo "Building engine for $arch…"
+  echo "Building engine for ${arch}…"
   (cd "$ENGINE" &&
     CGO_ENABLED=1 GOOS=darwin GOARCH="$goarch" \
     CC="clang -arch $arch -mmacosx-version-min=$MIN_MACOS" \
