@@ -10,6 +10,13 @@ git push origin v0.1.0
 
 The Release workflow tests, builds, and publishes the DMG and its checksum.
 
+## Updates
+
+Installed copies update from the `appcast.xml` attached to the latest release.
+Releases need the `SPARKLE_PRIVATE_KEY` secret; set it once with
+`scripts/set-update-key.sh` on the Mac that holds the key. Keep a backup of the
+key: without it, installed copies can't be updated.
+
 ## Signing and notarization
 
 Without these repository secrets the DMG is ad hoc signed and macOS warns on first

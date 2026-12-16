@@ -52,7 +52,9 @@ Without the engine the app still runs, with a demo phone only.
 
 ## Privacy
 
-OpenSend has no accounts, analytics or network requests of its own. File listings
+OpenSend has no accounts or analytics. Its only network requests check GitHub for
+updates and download them ([Sparkle](https://sparkle-project.org)); you can turn
+this off in Settings. File listings
 from the last storage analysis are kept on your Mac in
 `~/Library/Application Support/OpenSend/`.
 

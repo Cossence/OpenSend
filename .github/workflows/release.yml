@@ -51,7 +51,11 @@ jobs:
           xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
           xcrun stapler staple "$DMG"
           (cd build && shasum -a 256 "OpenSend-$VERSION.dmg" > "OpenSend-$VERSION.dmg.sha256")
+      - name: Sign the update feed
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: scripts/make-appcast.sh
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/OpenSend-*.dmg build/OpenSend-*.dmg.sha256 --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" build/OpenSend-*.dmg build/OpenSend-*.dmg.sha256 build/appcast.xml --generate-notes --verify-tag

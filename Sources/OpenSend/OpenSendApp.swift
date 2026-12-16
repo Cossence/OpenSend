@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // When started from `swift run`, become a normal app with a Dock icon and menu bar.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        Updater.shared.start()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -38,6 +39,10 @@ struct BrowserCommands: Commands {
     @FocusedValue(\.browser) private var model
 
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") { Updater.shared.checkNow() }
+        }
+
         CommandGroup(after: .newItem) {
             Button("New Folder") { model?.newFolderInActivePane() }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
@@ -204,6 +209,14 @@ struct SettingsView: View {
                      : "Needs adb, from Android Studio or “brew install android-platform-tools”. When USB debugging is on in the phone’s Developer options, copies from the phone use it.")
             }
             .disabled(!adbFound && !fasterCopies)
+            if let updater = Updater.shared.updater {
+                Toggle(isOn: Binding(get: { updater.automaticallyChecksForUpdates },
+                                     set: { updater.automaticallyChecksForUpdates = $0
+                                            updater.automaticallyDownloadsUpdates = $0 })) {
+                    Text("Update automatically")
+                    Text("Checks GitHub for new versions, downloads them and asks you to restart.")
+                }
+            }
             LabeledContent("Phone engine") {
                 Text(KalamDevice.isEngineAvailable ? "Installed" : "Not installed")
                     .foregroundStyle(.secondary)

@@ -2,7 +2,7 @@
 # Packs build/OpenSend.app into a DMG with a checksum. Run build-app.sh first.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.1.1}"
 APP="$ROOT/build/OpenSend.app"
 DMG="$ROOT/build/OpenSend-$VERSION.dmg"
 [[ -d "$APP" ]] || { echo "Run scripts/build-app.sh first."; exit 1; }

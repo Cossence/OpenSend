@@ -8,6 +8,9 @@ let package = Package(
         .executable(name: "OpenSend", targets: ["OpenSend"]),
         .library(name: "DeviceKit", targets: ["DeviceKit"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.11.0"),
+    ],
     targets: [
         .target(
             name: "DeviceKit",
@@ -15,7 +18,7 @@ let package = Package(
         ),
         .executableTarget(
             name: "OpenSend",
-            dependencies: ["DeviceKit"],
+            dependencies: ["DeviceKit", .product(name: "Sparkle", package: "Sparkle")],
             linkerSettings: [.linkedFramework("Quartz")]
         ),
         .testTarget(name: "DeviceKitTests", dependencies: ["DeviceKit"], exclude: ["Fixtures"]),

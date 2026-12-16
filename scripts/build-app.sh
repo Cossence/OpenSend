@@ -7,7 +7,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$ROOT/build/OpenSend.app"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.1.1}"
 # macOS remembers folder permissions per signature. Ad hoc ("-") changes on
 # every build, so each rebuild is asked again; a fixed identity is remembered.
 # scripts/make-local-signing-identity.sh creates one for this Mac.
@@ -19,11 +19,15 @@ SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 cd "$ROOT"
 echo "Building universal binary (arm64 + x86_64)…"
 swift build -c release --arch arm64 --arch x86_64 --product OpenSend
-BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/OpenSend"
+BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
+BIN="$BIN_DIR/OpenSend"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN" "$APP/Contents/MacOS/OpenSend"
+# Sparkle installs updates; ditto keeps the framework's symlinks.
+ditto "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/OpenSend"
 
 if [[ -f "$ROOT/Engine/build/kalam.dylib" ]]; then
   cp "$ROOT/Engine/build/kalam.dylib" "$APP/Contents/Frameworks/"
@@ -51,6 +55,11 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>SUFeedURL</key><string>https://github.com/Cossence/OpenSend/releases/latest/download/appcast.xml</string>
+  <key>SUPublicEDKey</key><string>++Z7jQGIreRkjpK5tVWe0X6VmHT1YbZjH4lA8RlQ9IA=</string>
+  <key>SUEnableAutomaticChecks</key><true/>
+  <key>SUAutomaticallyUpdate</key><true/>
+  <key>SUVerifyUpdateBeforeExtraction</key><true/>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHighResolutionCapable</key><true/>
@@ -71,6 +80,15 @@ PLIST
 if [[ -f "$APP/Contents/Frameworks/kalam.dylib" ]]; then
   codesign --force --sign "$SIGN_IDENTITY" "$APP/Contents/Frameworks/kalam.dylib"
 fi
+# Sparkle's helpers are signed one by one, inside out.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+FLAGS=()
+[[ "$SIGN_IDENTITY" != "-" ]] && FLAGS=(--options runtime --timestamp)
+for part in Versions/B/XPCServices/Installer.xpc Versions/B/XPCServices/Downloader.xpc Versions/B/Autoupdate Versions/B/Updater.app; do
+  codesign --force ${FLAGS[@]+"${FLAGS[@]}"} --preserve-metadata=entitlements --sign "$SIGN_IDENTITY" "$SPARKLE/$part"
+done
+codesign --force ${FLAGS[@]+"${FLAGS[@]}"} --sign "$SIGN_IDENTITY" "$SPARKLE"
+
 if [[ "$SIGN_IDENTITY" == "-" ]]; then
   codesign --force --sign - "$APP"
 else
