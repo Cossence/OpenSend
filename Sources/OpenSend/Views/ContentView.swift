@@ -110,6 +110,7 @@ struct ContentView: View {
         }
         .onChange(of: model.showingBackup) { _, on in if on { backupTip.invalidate(reason: .actionPerformed); FeatureTips.step = max(FeatureTips.step, 3) } }
         .tipViewStyle(MacTipStyle())
+        .overlay { LaunchAnimation() }
         .frame(minWidth: 760, minHeight: 480)
     }
 
