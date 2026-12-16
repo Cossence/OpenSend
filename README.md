@@ -24,7 +24,6 @@ Requires macOS 14 Sonoma or later.
 With [Homebrew](https://brew.sh):
 
 ```bash
-brew trust cossence/tap
 brew install --cask cossence/tap/opensend
 ```
 
