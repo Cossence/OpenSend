@@ -1,3 +1,5 @@
+<img src="docs/icon.png" alt="OpenSend icon" width="128">
+
 # OpenSend
 
 A free, open-source, native macOS file manager for Android phones over USB.
@@ -18,6 +20,15 @@ It looks and behaves like Finder, and works on Apple silicon and Intel Macs.
 ## Install
 
 Requires macOS 14 Sonoma or later.
+
+With [Homebrew](https://brew.sh):
+
+```bash
+brew trust cossence/tap
+brew install --cask cossence/tap/opensend
+```
+
+Or by hand:
 
 1. Download `OpenSend-<version>.dmg` from
    [Releases](https://github.com/Cossence/OpenSend/releases). One download covers
