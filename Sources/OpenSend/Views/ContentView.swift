@@ -90,7 +90,7 @@ struct ContentView: View {
             if let items = model.moveCandidates { MoveToFolderSheet(model: model, items: items) }
         }
         .onChange(of: model.selection) { _, _ in model.quickLook.selectionChanged() }
-        .onAppear { model.start() }
+        .onAppear { model.start(); LaunchSplash.show() }
         .onChange(of: fasterCopies) { _, _ in Task { await model.setUpFastCopies() } }
         .onChange(of: model.state == .connected, initial: true) { _, connected in
             FeatureTips.connected = connected
@@ -110,7 +110,6 @@ struct ContentView: View {
         }
         .onChange(of: model.showingBackup) { _, on in if on { backupTip.invalidate(reason: .actionPerformed); FeatureTips.step = max(FeatureTips.step, 3) } }
         .tipViewStyle(MacTipStyle())
-        .overlay { LaunchAnimation() }
         .frame(minWidth: 760, minHeight: 480)
     }
 
