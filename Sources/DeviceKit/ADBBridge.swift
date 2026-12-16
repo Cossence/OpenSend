@@ -189,6 +189,9 @@ public final class ADBBridge: @unchecked Sendable {
     }
 
     static func size(_ url: URL) -> Int64? {
+        // A URL remembers what it last read; this is used to watch files grow.
+        var url = url
+        url.removeAllCachedResourceValues()
         guard let v = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]), v.isRegularFile == true else { return nil }
         return Int64(v.fileSize ?? 0)
     }
