@@ -19,7 +19,9 @@ public final class ADBBridge: @unchecked Sendable {
     /// Where adb usually lives. OPENSEND_ADB overrides (used by tests).
     public static func candidatePaths(environment: [String: String] = ProcessInfo.processInfo.environment) -> [String] {
         var paths: [String] = []
+        #if DEBUG
         if let custom = environment["OPENSEND_ADB"] { paths.append(custom) }
+        #endif
         if let sdk = environment["ANDROID_HOME"] ?? environment["ANDROID_SDK_ROOT"] { paths.append(sdk + "/platform-tools/adb") }
         paths += [
             NSHomeDirectory() + "/Library/Android/sdk/platform-tools/adb",

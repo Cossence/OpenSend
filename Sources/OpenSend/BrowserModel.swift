@@ -255,6 +255,7 @@ final class BrowserModel {
         connect()
     }
 
+    #if DEBUG
     func openDemoPhone() {
         Task {
             do {
@@ -264,6 +265,7 @@ final class BrowserModel {
             }
         }
     }
+    #endif
 
     private func attach(_ device: any DeviceService, demo: Bool) async throws {
         let storages = try await device.storages()

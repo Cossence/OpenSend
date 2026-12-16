@@ -7,7 +7,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$ROOT/build/OpenSend.app"
-VERSION="${VERSION:-0.1.1}"
+VERSION="${VERSION:-0.1.2}"
 # macOS remembers folder permissions per signature. Ad hoc ("-") changes on
 # every build, so each rebuild is asked again; a fixed identity is remembered.
 # scripts/make-local-signing-identity.sh creates one for this Mac.
@@ -33,7 +33,7 @@ if [[ -f "$ROOT/Engine/build/kalam.dylib" ]]; then
   cp "$ROOT/Engine/build/kalam.dylib" "$APP/Contents/Frameworks/"
   echo "Included the phone engine."
 else
-  echo "Note: Engine/build/kalam.dylib not found; the app will offer the demo phone only."
+  echo "Note: Engine/build/kalam.dylib not found; the app will not reach any phone."
 fi
 
 if [[ -f "$ROOT/Resources/AppIcon.icns" ]]; then

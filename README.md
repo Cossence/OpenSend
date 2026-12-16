@@ -48,7 +48,7 @@ scripts/build-app.sh      # build/OpenSend.app
 scripts/make-dmg.sh       # build/OpenSend-<version>.dmg
 ```
 
-Without the engine the app still runs, with a demo phone only.
+Without the engine, debug builds (`swift run`) still work with a demo phone.
 
 ## Privacy
 

@@ -3,6 +3,9 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
+// Sample phone for development and tests; not part of release builds.
+#if DEBUG
+
 /// A pretend phone backed by a folder on the Mac, so the app can be designed
 /// and tested without a real device. Transfers are slowed down a little so
 /// progress is visible.
@@ -302,3 +305,4 @@ struct SeededRandom {
         return Double(state >> 11) / Double(1 << 53)
     }
 }
+#endif

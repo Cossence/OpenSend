@@ -163,8 +163,10 @@ struct BrowserCommands: Commands {
             Button("Storage") { model?.showingStorage = true }
                 .keyboardShortcut("s", modifiers: [.command, .option])
                 .disabled(!connected)
+            #if DEBUG
             Divider()
             Button("Demo Phone") { model?.openDemoPhone() }
+            #endif
         }
     }
 

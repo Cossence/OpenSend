@@ -34,18 +34,24 @@ final class KalamEngine: @unchecked Sendable {
 
     private static func candidateURLs() -> [URL] {
         var urls: [URL] = []
+        // A release build loads only the engine inside the app: never a library
+        // named by the environment or found in the current folder.
+        #if DEBUG
         if let custom = ProcessInfo.processInfo.environment["OPENSEND_KALAM_PATH"] {
             urls.append(URL(fileURLWithPath: custom))
         }
+        #endif
         if let frameworks = Bundle.main.privateFrameworksURL {
             urls.append(frameworks.appendingPathComponent("kalam.dylib"))
         }
         if let resources = Bundle.main.resourceURL {
             urls.append(resources.appendingPathComponent("kalam.dylib"))
         }
+        #if DEBUG
         // Running from `swift run` in the repository.
         urls.append(URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
             .appendingPathComponent("Engine/build/kalam.dylib"))
+        #endif
         return urls
     }
 
@@ -113,9 +119,11 @@ final class KalamEngine: @unchecked Sendable {
                 }
                 semaphore.wait()
                 Self.lock.lock(); Self.onDone = nil; Self.onProgress = nil; Self.lock.unlock()
+                #if DEBUG
                 if ProcessInfo.processInfo.environment["OPENSEND_ENGINE_DEBUG"] == "1" {
                     FileHandle.standardError.write(Data("[kalam] \(String((result ?? "").prefix(600)))\n".utf8))
                 }
+                #endif
                 do {
                     continuation.resume(returning: try Self.decode(result ?? "{}"))
                 } catch {

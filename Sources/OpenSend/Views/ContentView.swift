@@ -436,12 +436,17 @@ struct ConnectView: View {
                     .buttonStyle(.borderedProminent)
                 }
                 Button("Try Again") { model.tryAgain() }
+            #if DEBUG
             case .engineUnavailable?:
                 Button("Open Demo Phone") { model.openDemoPhone() }
                     .buttonStyle(.borderedProminent)
             case nil:
                 Button("Open Demo Phone") { model.openDemoPhone() }
                     .buttonStyle(.link)
+            #else
+            case .engineUnavailable?, nil:
+                EmptyView()
+            #endif
             default:
                 Button("Try Again") { model.tryAgain() }
             }
@@ -507,7 +512,7 @@ struct ConnectView: View {
         case .deviceBusy?:
             "Quit any app that’s reading the phone, such as Android File Transfer, Image Capture, Photos or Preview."
         case .engineUnavailable?:
-            "Build the phone engine with scripts/build-engine.sh, or try the app with a demo phone."
+            "This copy of OpenSend is incomplete. Download it again from the OpenSend releases page."
         case let other?:
             other.message
         }
